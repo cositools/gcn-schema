@@ -2,7 +2,7 @@
   "$id": "https://gcn.nasa.gov/schema/main/gcn/notices/cosi/alert.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "COSI Transient Alert",
-  "description": "Single-stream COSI transient alerts. COSI triggers onboard via its anticoincidence shields (ACS); roughly half of gamma-ray bursts additionally produce significant germanium-detector (Compton-mode) signal, enabling fine localization, spectroscopy, and polarization. This schema also accepts transients identified only in ground analysis (with no onboard trigger), reported with alert_tense 'archival'. The transient class is reported via the required classification field so that one stream serves GRBs and other gamma-ray transients. Recommended classification keys (mutually exclusive, probabilities sum to 1): 'GRB', 'SGR', 'Solar', 'TGF', 'Local Particles', 'Uncertain', 'Noise'. A retraction reports its revised classification, typically dominated by 'Noise' or 'Uncertain'. Localization: healpix_url is the authoritative localization for every notice; ra/dec give the maximum-a-posteriori point of that map; ra_dec_error should be populated only when a circle (scalar) or ellipse (array) is a faithful summary of the contour, which is frequently NOT the case for Compton-derived regions (annulus/arc shapes) - consumers should use the HEALPix map for follow-up planning.",
+  "description": "Single-stream COSI transient alerts. COSI triggers onboard via its anticoincidence shields (ACS); roughly half of gamma-ray bursts additionally produce significant germanium Compton telescope (GCT, Compton-mode) signal, enabling fine localization, spectroscopy, and polarization. Notice sequence: the Fast Transient Pipeline (FasTP) issues the initial notice for an onboard trigger and may issue updates; it relies primarily on the ACS but reports a Compton localization when enough GCT events are available in the rapid downlink. Once the full data set is on the ground, the Comprehensive Transient Pipeline (CompTP) issues updates using both the ACS and the GCT. The CompTP also reports transients found only in ground analysis (no onboard trigger), with alert_tense 'archival': either searches targeted on an external trigger, which identify that trigger with the ref_type, ref_instrument, ref_ID and reference fields, or blind sub-threshold searches, which omit those fields. Instrument: 'ACS' is the default. 'GCT' is reported only when the GCT detection is significant enough to supersede the ACS results, in which case the localization, spectral and duration fields of the notice are GCT-derived. There is one notice per pipeline run, never separate ACS and GCT notices for the same event. Fields prefixed 'acs_' always describe the ACS regardless of the instrument field. The transient class is reported via the required classification field so that one stream serves GRBs and other gamma-ray transients. Recommended classification keys (mutually exclusive, probabilities sum to 1): 'GRB', 'SGR', 'Solar', 'TGF', 'Local Particles', 'Uncertain', 'Noise'. A retraction reports its revised classification, typically dominated by 'Noise' or 'Uncertain'. Localization: only the single best localization is reported (GCT when instrument is 'GCT', otherwise ACS). healpix_url is the authoritative localization for every notice; ra/dec give the maximum-a-posteriori point of that map; ra_dec_error is a single circle-equivalent radius [deg] at containment_probability, which is frequently NOT a faithful summary of Compton-derived regions (annulus/arc shapes) - consumers should use the HEALPix map for follow-up planning. Fluence: the ACS has only 2 energy channels, so an ACS-derived fluence (instrument 'ACS') always assumes a spectral form and is a rapid brightness estimate rather than a measurement; the assumed form is stated in additional_info. A GCT-derived fluence comes from a spectral fit; see fluence_lower_limit.",
   "type": "object",
   "unevaluatedProperties": false,
   "allOf": [
@@ -20,9 +20,32 @@
   "required": ["classification"],
   "properties": {
     "$schema": { "type": "string", "format": "uri" },
+    "instrument": {
+      "enum": ["ACS", "GCT"],
+      "description": "Instrument providing the derived parameters (localization, spectrum, duration) of this notice. 'ACS' (anticoincidence shields) is the default; 'GCT' (germanium Compton telescope) is used only when the GCT detection is significant enough (gct_snr above the threshold required for a minimal GCT analysis and localization) to supersede the ACS results."
+    },
+    "ra_dec_error": {
+      "type": "number",
+      "description": "Circle-equivalent radius [deg] of the localization region at containment_probability. COSI reports a single value only (no ellipse array); use healpix_url for the true shape."
+    },
+    "acs_rate_snr": {
+      "type": "number",
+      "description": "Signal-to-noise ratio [dimensionless] of the ACS count-rate excess. Always derived from the ACS, including when instrument is 'GCT'."
+    },
+    "acs_rate_duration": {
+      "type": "number",
+      "description": "Window [s] over which acs_rate_snr is calculated. Always an integer multiple of the 0.05 s ACS binning; the onboard trigger uses a fixed set of timescales."
+    },
+    "acs_rate_energy_range": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Low and High energy bounds [keV] of the ACS channel(s) used in the acs_rate_snr calculation."
+    },
     "gct_snr": {
       "type": "number",
-      "description": "Signal-to-noise of the germanium Compton telescope (GCT, Compton-mode) signal. Present only when significant GCT signal exists. Its presence is the indicator that Compton-derived products (fine localization, Spectral, polarization assessment) are available or forthcoming; its absence means COSI has only shield-derived information for this event."
+      "description": "Signal-to-noise of the germanium Compton telescope (GCT, Compton-mode) signal. Present only when significant GCT signal exists. Its presence is the indicator that Compton-derived products (fine localization, Spectral, polarization assessment) are available or forthcoming; its absence means COSI has only shield-derived information for this event. May be present while instrument is still 'ACS' if the GCT signal is not yet sufficient to supersede the ACS results."
     },
     "detector_status": {
       "type": "object",
@@ -39,6 +62,11 @@
     "prob_short": {
       "type": "number",
       "description": "Preliminary probability [dimensionless, 0-1] that the burst is a short GRB, defined by the conventional T90 < 2 s boundary. This is a preliminary estimate intended for rapid kilonova-style follow-up triage and is superseded once a measured t90 is reported in a later notice."
+    },
+    "fluence_lower_limit": {
+      "type": "boolean",
+      "default": false,
+      "description": "True if fluence is a lower limit, e.g. a GCT-derived fluence in an early notice for which the downlinked GCT event list is truncated. Superseded by a later notice with the complete data set."
     },
     "polarization_candidate": {
       "type": "boolean",

@@ -10,17 +10,17 @@
   "trigger_time": "2027-09-14T03:21:42.128Z",
   "event_name": "GRB 270914A",
   "id": ["270914141"],
-  "data_archive_page": "https://heasarc.gsfc.nasa.gov/cosi/trigger/270914141/",
+  "data_archive_page": "https://heasarc.gsfc.nasa.gov/FTP/cosi/data/trigger/2027_09/270914141/",
   "ra": 187.4,
   "dec": -22.6,
   "ra_dec_error": 8.5,
   "containment_probability": 0.9,
   "systematic_included": false,
-  "healpix_url": "https://heasarc.gsfc.nasa.gov/cosi/trigger/270914141/initial/270914141_locmap.fits",
+  "healpix_url": "https://heasarc.gsfc.nasa.gov/FTP/cosi/data/trigger/2027_09/270914141/current/cs270914141acs_locplot.fits",
   "trigger_type": "rate",
-  "rate_snr": 11.4,
-  "rate_duration": 1.024,
-  "rate_energy_range": [80, 2000],
+  "acs_rate_snr": 11.4,
+  "acs_rate_duration": 1.6,
+  "acs_rate_energy_range": [80, 2000],
   "classification": {
     "GRB": 0.92,
     "SGR": 0.02,
@@ -31,8 +31,7 @@
   "fluence": 2.5e-6,
   "fluence_error": 0.8e-6,
   "fluence_spectral_band": [80, 2000],
-  "fluence_time_range": [0.0, 1.024],
-  "gct_snr": 6.2,
+  "fluence_time_range": [0.0, 1.6],
   "detector_status": {
     "ACS0": "triggered",
     "ACS1": "triggered",
@@ -40,5 +39,6 @@
     "ACS3": "triggered",
     "ACS4": "on",
     "ACS5": "on"
-  }
+  },
+  "additional_info": "Fluence is estimated from ACS count rates assuming a Band function with alpha = -1.0, beta = -2.3, Epeak = 300 keV."
 }

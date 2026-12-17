@@ -1,0 +1,32 @@
+{
+  "$schema": "https://gcn.nasa.gov/schema/main/gcn/notices/cosi/alert.schema.json",
+  "alert_datetime": "2027-10-06T09:12:00.0Z",
+  "alert_tense": "archival",
+  "alert_type": "initial",
+  "mission": "COSI",
+  "instrument": "ACS",
+  "messenger": "EM",
+  "record_number": 1,
+  "trigger_time": "2027-10-04T19:44:10.350Z",
+  "event_name": "GRB 271004C",
+  "id": ["271004C-gs"],
+  "data_archive_page": "https://heasarc.gsfc.nasa.gov/cosi/groundsearch/271004C/",
+  "ra": 301.5,
+  "dec": 38.2,
+  "ra_dec_error": 14.0,
+  "containment_probability": 0.9,
+  "systematic_included": true,
+  "healpix_url": "https://heasarc.gsfc.nasa.gov/cosi/groundsearch/271004C/271004C_locmap.fits",
+  "trigger_type": "rate",
+  "acs_rate_snr": 5.1,
+  "acs_rate_duration": 0.4,
+  "acs_rate_energy_range": [80, 2000],
+  "classification": {
+    "GRB": 0.7,
+    "SGR": 0.05,
+    "Local Particles": 0.1,
+    "Uncertain": 0.15
+  },
+  "prob_short": 0.81,
+  "additional_info": "Sub-threshold candidate found in a blind ground search of ACS data; no onboard trigger and no associated external trigger."
+}
